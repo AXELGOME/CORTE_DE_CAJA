@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/ventasFragment"> <fragment
+    android:id="@+id/ventasFragment"
+    android:name="com.example.cortedecajaapp.VentasFragment"
+    android:label="Ventas"
+    tools:layout="@layout/fragment_ventas" />
+
+    <fragment
+        android:id="@+id/gastosFragment"
+        android:name="com.example.cortedecajaapp.GastosFragment"
+        android:label="Gastos"
+        tools:layout="@layout/fragment_gastos" />
+
+    <fragment
+        android:id="@+id/corteFragment"
+        android:name="com.example.cortedecajaapp.CorteFragment"
+        android:label="Corte de Caja"
+        tools:layout="@layout/fragment_corte" />
+
+    <fragment
+        android:id="@+id/productosFragment"
+        android:name="com.example.cortedecajaapp.ProductosFragment"
+        android:label="Productos"
+        tools:layout="@layout/fragment_productos" />
+
+</navigation>

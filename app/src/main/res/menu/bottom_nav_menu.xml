@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/ventasFragment"
+        android:icon="@drawable/ic_ventas"
+        android:title="Ventas" />
+
+    <item
+        android:id="@+id/gastosFragment"
+        android:icon="@drawable/ic_gastos"
+        android:title="Gastos" />
+
+    <item
+        android:id="@+id/corteFragment"
+        android:icon="@drawable/ic_corte"
+        android:title="Corte" />
+
+    <item
+        android:id="@+id/productosFragment"
+        android:icon="@drawable/ic_productos"
+        android:title="Productos" />
+
+</menu>
