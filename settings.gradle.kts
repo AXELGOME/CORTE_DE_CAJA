@@ -16,6 +16,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // --- AGREGA ESTA LÍNEA AQUÍ ABAJO: ---
+        maven { url = uri("https://jitpack.io") }
     }
 }
 

@@ -27,4 +27,15 @@
         android:label="Productos"
         tools:layout="@layout/fragment_productos" />
 
+    <fragment
+        android:id="@+id/pedidosFragment"
+        android:name="com.example.cortedecajaapp.PedidosFragment"
+        android:label="Monitor de Pedidos"
+        tools:layout="@layout/fragment_pedidos" />
+
+    <fragment
+        android:id="@+id/reportesFragment"
+        android:name="com.example.cortedecajaapp.ReportesFragment"
+        android:label="Reportes"
+        tools:layout="@layout/fragment_reportes" />
 </navigation>

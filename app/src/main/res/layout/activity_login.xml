@@ -9,47 +9,34 @@
 
     <ImageView
         android:id="@+id/ivLogo"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
         android:layout_marginTop="60dp"
-        android:src="@drawable/ic_ventas"
-        app:tint="?attr/colorPrimary"
+        android:src="@drawable/logo_app"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="ContentDescription" />
 
     <TextView
-        android:id="@+id/tvBienvenida"
+        android:id="@+id/tvTituloStaff"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Bienvenido"
-        android:textSize="28sp"
+        android:text="Acceso Personal"
         android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:textSize="18sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/ivLogo" />
-
-    <TextView
-        android:id="@+id/tvSubtitulo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Inicia sesión para continuar"
-        android:textColor="@android:color/darker_gray"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvBienvenida" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilEmail"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:hint="Correo Electrónico"
-        app:layout_constraintTop_toBottomOf="@id/tvSubtitulo">
+        android:layout_marginTop="8dp"
+        android:hint="Correo de Empleado"
+        app:layout_constraintTop_toBottomOf="@id/tvTituloStaff">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etEmail"
@@ -63,7 +50,7 @@
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="8dp"
         android:hint="Contraseña"
         app:endIconMode="password_toggle"
         app:layout_constraintTop_toBottomOf="@id/tilEmail">
@@ -76,26 +63,54 @@
     </com.google.android.material.textfield.TextInputLayout>
 
     <Button
-        android:id="@+id/btnLogin"
+        android:id="@+id/btnLoginStaff"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_marginTop="32dp"
-        android:text="Iniciar Sesión"
-        android:textSize="16sp"
+        android:layout_height="55dp"
+        android:layout_marginTop="16dp"
+        android:text="Entrar como Personal"
         app:layout_constraintTop_toBottomOf="@id/tilPassword" />
 
+    <View
+        android:id="@+id/divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="32dp"
+        android:background="?android:attr/listDivider"
+        app:layout_constraintTop_toBottomOf="@id/btnLoginStaff" />
+
     <TextView
-        android:id="@+id/tvRegistrarse"
+        android:id="@+id/tvTituloCliente"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="¿No tienes cuenta? Regístrate aquí"
-        android:textColor="?attr/colorPrimary"
+        android:layout_marginTop="32dp"
+        android:text="¿Eres Cliente Nuevo?"
         android:textStyle="bold"
-        android:padding="8dp"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:textSize="18sp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnLogin" />
+        app:layout_constraintTop_toBottomOf="@id/divider" />
+
+    <TextView
+        android:id="@+id/tvDescCliente"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Ingresa tus datos para generar tu turno y hacer tu pedido."
+        android:textSize="14sp"
+        android:textColor="@android:color/darker_gray"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTituloCliente" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSoyCliente"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginTop="16dp"
+        android:text="Soy Cliente / Iniciar Pedido"
+        android:textSize="16sp"
+        app:cornerRadius="12dp"
+        app:backgroundTint="@android:color/holo_green_dark"
+        app:icon="@android:drawable/ic_input_add"
+        app:iconGravity="textStart"
+        app:layout_constraintTop_toBottomOf="@id/tvDescCliente" />
 
     <ProgressBar
         android:id="@+id/progressBar"

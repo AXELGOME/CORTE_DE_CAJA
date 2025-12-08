@@ -19,6 +19,8 @@ class CorteFragment : Fragment() {
     private var _binding: FragmentCorteBinding? = null
     private val binding get() = _binding!!
 
+    private lateinit var historialAdapter: HistorialVentasAdapter
+
     // 2. VIEWMODEL
     private val viewModel: CajaViewModel by viewModels {
         CajaViewModelFactory((activity?.application as CajaApplication).repository)
@@ -42,6 +44,11 @@ class CorteFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // CONFIGURAR LA LISTA
+        historialAdapter = HistorialVentasAdapter()
+        binding.rvMovimientosCorte.adapter = historialAdapter
+        binding.rvMovimientosCorte.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(requireContext())
+
         setupObservers()
         setupTextWatchers()
     }
@@ -49,10 +56,14 @@ class CorteFragment : Fragment() {
     private fun setupObservers() {
         // 6. OBSERVAR VENTAS
         // Observamos el total de ventas del ViewModel
-        viewModel.totalVentasDeHoy.observe(viewLifecycleOwner) { ventas ->
-            totalVentas = ventas ?: 0.0 // Si es null, lo tratamos como 0.0
+        viewModel.ventasDeHoy.observe(viewLifecycleOwner) { ventas ->
+            // Mostramos las ventas ordenadas (la más reciente arriba)
+            historialAdapter.submitList(ventas)
+
+            // También calculamos el total numérico como antes
+            totalVentas = ventas.sumOf { it.total }
             binding.tvTotalVentasCorte.text = currencyFormat.format(totalVentas)
-            calcularTodo() // Recalculamos todo cada vez que cambien las ventas
+            calcularTodo()
         }
 
         // 7. OBSERVAR GASTOS

@@ -8,59 +8,35 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import java.util.Calendar
 
-class AppRepository { // Ya no recibe AppDao, recibe nada o instancia Firestore directo
+class AppRepository {
 
     private val db = FirebaseFirestore.getInstance()
 
-    // --- Lógica de Fechas (Igual que antes) ---
-    private fun getInicioDelDia(): Long {
-        val calendar = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        return calendar.timeInMillis
-    }
-
-    private fun getFinDelDia(): Long {
-        val calendar = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 23)
-            set(Calendar.MINUTE, 59)
-            set(Calendar.SECOND, 59)
-            set(Calendar.MILLISECOND, 999)
-        }
-        return calendar.timeInMillis
-    }
-
-    // --- PRODUCTOS (En tiempo real desde la Nube) ---
+    // -----------------------------------------------------------
+    // 1. PRODUCTOS
+    // -----------------------------------------------------------
     val todosLosProductos: Flow<List<Producto>> = callbackFlow {
-        val collection = db.collection("productos").orderBy("nombre", Query.Direction.ASCENDING)
-
-        // Nos "suscribimos" a cambios en la nube
-        val listener = collection.addSnapshotListener { snapshot, error ->
-            if (error != null) {
-                close(error) // Si falla, cerramos el flujo
-                return@addSnapshotListener
-            }
+        val collection = db.collection("productos").orderBy("nombre")
+        val listener = collection.addSnapshotListener { snapshot, _ ->
             if (snapshot != null) {
-                // Convertimos los documentos de Firebase a objetos Producto
                 val productos = snapshot.documents.mapNotNull { doc ->
                     doc.toObject(Producto::class.java)?.apply { id = doc.id }
                 }
-                trySend(productos) // Enviamos la lista nueva a la app
+                trySend(productos)
             }
         }
-        awaitClose { listener.remove() } // Limpieza cuando salimos de la pantalla
+        awaitClose { listener.remove() }
     }
 
     suspend fun insertarProducto(producto: Producto) {
-        // .add() crea un documento nuevo con ID automático
-        db.collection("productos").add(producto).await()
+        if (producto.id.isEmpty()) {
+            db.collection("productos").add(producto).await()
+        } else {
+            db.collection("productos").document(producto.id).set(producto).await()
+        }
     }
 
     suspend fun actualizarProducto(producto: Producto) {
-        // .set() sobrescribe los datos usando el ID
         db.collection("productos").document(producto.id).set(producto).await()
     }
 
@@ -69,58 +45,27 @@ class AppRepository { // Ya no recibe AppDao, recibe nada o instancia Firestore 
     }
 
     suspend fun actualizarStock(productoId: String, nuevoStock: Int) {
-        db.collection("productos").document(productoId)
-            .update("stock", nuevoStock).await()
+        db.collection("productos").document(productoId).update("stock", nuevoStock).await()
     }
 
-    // --- GASTOS (En tiempo real, filtrados por HOY) ---
-    val gastosDeHoy: Flow<List<Gasto>> = callbackFlow {
-        val inicio = getInicioDelDia()
-        val fin = getFinDelDia()
-
-        val collection = db.collection("gastos")
-            .whereGreaterThanOrEqualTo("fecha", inicio)
-            .whereLessThanOrEqualTo("fecha", fin)
-            .orderBy("fecha", Query.Direction.DESCENDING)
-
-        val listener = collection.addSnapshotListener { snapshot, _ ->
-            if (snapshot != null) {
-                val gastos = snapshot.documents.mapNotNull { doc ->
-                    doc.toObject(Gasto::class.java)?.apply { id = doc.id }
-                }
-                trySend(gastos)
-            }
-        }
-        awaitClose { listener.remove() }
+    // -----------------------------------------------------------
+    // 2. VENTAS Y GASTOS (HOY)
+    // -----------------------------------------------------------
+    private fun getInicioDelDia(): Long {
+        val cal = Calendar.getInstance()
+        cal.set(Calendar.HOUR_OF_DAY, 0); cal.set(Calendar.MINUTE, 0); cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
+        return cal.timeInMillis
     }
 
-    // Calculamos el total de gastos manualmente sumando la lista
-    fun getTotalGastosDeHoy(): Flow<Double> = callbackFlow {
-        val inicio = getInicioDelDia()
-        val fin = getFinDelDia()
-
-        val collection = db.collection("gastos")
-            .whereGreaterThanOrEqualTo("fecha", inicio)
-            .whereLessThanOrEqualTo("fecha", fin)
-
-        val listener = collection.addSnapshotListener { snapshot, _ ->
-            val total = snapshot?.documents?.sumOf {
-                it.toObject(Gasto::class.java)?.monto ?: 0.0
-            } ?: 0.0
-            trySend(total)
-        }
-        awaitClose { listener.remove() }
+    private fun getFinDelDia(): Long {
+        val cal = Calendar.getInstance()
+        cal.set(Calendar.HOUR_OF_DAY, 23); cal.set(Calendar.MINUTE, 59); cal.set(Calendar.SECOND, 59); cal.set(Calendar.MILLISECOND, 999)
+        return cal.timeInMillis
     }
 
-    suspend fun insertarGasto(gasto: Gasto) {
-        db.collection("gastos").add(gasto).await()
-    }
-
-    // --- VENTAS (En tiempo real, filtradas por HOY) ---
     val ventasDeHoy: Flow<List<Venta>> = callbackFlow {
         val inicio = getInicioDelDia()
         val fin = getFinDelDia()
-
         val collection = db.collection("ventas")
             .whereGreaterThanOrEqualTo("fecha", inicio)
             .whereLessThanOrEqualTo("fecha", fin)
@@ -140,21 +85,138 @@ class AppRepository { // Ya no recibe AppDao, recibe nada o instancia Firestore 
     fun getTotalVentasDeHoy(): Flow<Double> = callbackFlow {
         val inicio = getInicioDelDia()
         val fin = getFinDelDia()
-
         val collection = db.collection("ventas")
             .whereGreaterThanOrEqualTo("fecha", inicio)
             .whereLessThanOrEqualTo("fecha", fin)
 
         val listener = collection.addSnapshotListener { snapshot, _ ->
-            val total = snapshot?.documents?.sumOf {
-                it.toObject(Venta::class.java)?.total ?: 0.0
-            } ?: 0.0
-            trySend(total)
+            if (snapshot != null) {
+                val total = snapshot.documents.sumOf { it.toObject(Venta::class.java)?.total ?: 0.0 }
+                trySend(total)
+            }
         }
         awaitClose { listener.remove() }
     }
 
     suspend fun insertarVenta(venta: Venta) {
         db.collection("ventas").add(venta).await()
+    }
+
+    val gastosDeHoy: Flow<List<Gasto>> = callbackFlow {
+        val inicio = getInicioDelDia()
+        val fin = getFinDelDia()
+        val collection = db.collection("gastos")
+            .whereGreaterThanOrEqualTo("fecha", inicio)
+            .whereLessThanOrEqualTo("fecha", fin)
+            .orderBy("fecha", Query.Direction.DESCENDING)
+
+        val listener = collection.addSnapshotListener { snapshot, _ ->
+            if (snapshot != null) {
+                val gastos = snapshot.documents.mapNotNull { doc ->
+                    doc.toObject(Gasto::class.java)?.apply { id = doc.id }
+                }
+                trySend(gastos)
+            }
+        }
+        awaitClose { listener.remove() }
+    }
+
+    fun getTotalGastosDeHoy(): Flow<Double> = callbackFlow {
+        val inicio = getInicioDelDia()
+        val fin = getFinDelDia()
+        val collection = db.collection("gastos")
+            .whereGreaterThanOrEqualTo("fecha", inicio)
+            .whereLessThanOrEqualTo("fecha", fin)
+
+        val listener = collection.addSnapshotListener { snapshot, _ ->
+            if (snapshot != null) {
+                val total = snapshot.documents.sumOf { it.toObject(Gasto::class.java)?.monto ?: 0.0 }
+                trySend(total)
+            }
+        }
+        awaitClose { listener.remove() }
+    }
+
+    suspend fun insertarGasto(gasto: Gasto) {
+        db.collection("gastos").add(gasto).await()
+    }
+
+    // -----------------------------------------------------------
+    // 3. PEDIDOS
+    // -----------------------------------------------------------
+    val pedidosPendientes: Flow<List<Pedido>> = callbackFlow {
+        val inicio = getInicioDelDia()
+        val fin = getFinDelDia()
+        val collection = db.collection("pedidos")
+            .whereGreaterThanOrEqualTo("fecha", inicio)
+            .whereLessThanOrEqualTo("fecha", fin)
+            .orderBy("fecha", Query.Direction.ASCENDING)
+
+        val listener = collection.addSnapshotListener { snapshot, _ ->
+            if (snapshot != null) {
+                val pedidos = snapshot.documents.mapNotNull { doc ->
+                    doc.toObject(Pedido::class.java)?.apply { id = doc.id }
+                }
+                trySend(pedidos)
+            }
+        }
+        awaitClose { listener.remove() }
+    }
+
+    suspend fun crearPedidoNuevo(pedido: Pedido): Int {
+        val inicio = getInicioDelDia()
+        val fin = getFinDelDia()
+        val snapshot = db.collection("pedidos")
+            .whereGreaterThanOrEqualTo("fecha", inicio)
+            .whereLessThanOrEqualTo("fecha", fin)
+            .get()
+            .await()
+
+        val turnoToca = snapshot.size() + 1
+        val pedidoFinal = pedido.copy(numeroTurno = turnoToca)
+        db.collection("pedidos").add(pedidoFinal).await()
+        return turnoToca
+    }
+
+    suspend fun marcarPedidoEntregado(pedido: Pedido) {
+        db.collection("pedidos").document(pedido.id).update("estado", "entregado").await()
+    }
+
+    // -----------------------------------------------------------
+    // 4. REPORTES POR RANGO (ESTO ES CRUCIAL) 🚨
+    // -----------------------------------------------------------
+
+    fun getVentasPorRango(inicio: Long, fin: Long): Flow<List<Venta>> = callbackFlow {
+        val collection = db.collection("ventas")
+            .whereGreaterThanOrEqualTo("fecha", inicio)
+            .whereLessThanOrEqualTo("fecha", fin)
+            .orderBy("fecha", Query.Direction.ASCENDING)
+
+        val listener = collection.addSnapshotListener { snapshot, _ ->
+            if (snapshot != null) {
+                val ventas = snapshot.documents.mapNotNull { doc ->
+                    doc.toObject(Venta::class.java)
+                }
+                trySend(ventas)
+            }
+        }
+        awaitClose { listener.remove() }
+    }
+
+    fun getGastosPorRango(inicio: Long, fin: Long): Flow<List<Gasto>> = callbackFlow {
+        val collection = db.collection("gastos")
+            .whereGreaterThanOrEqualTo("fecha", inicio)
+            .whereLessThanOrEqualTo("fecha", fin)
+            .orderBy("fecha", Query.Direction.ASCENDING)
+
+        val listener = collection.addSnapshotListener { snapshot, _ ->
+            if (snapshot != null) {
+                val gastos = snapshot.documents.mapNotNull { doc ->
+                    doc.toObject(Gasto::class.java)
+                }
+                trySend(gastos)
+            }
+        }
+        awaitClose { listener.remove() }
     }
 }

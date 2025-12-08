@@ -14,7 +14,8 @@ import java.util.Locale
 // ACTUALIZACIÓN: Ahora recibe 'onEditClick' Y 'onDeleteClick'
 class ProductosAdapter(
     private val onEditClick: (Producto) -> Unit,
-    private val onDeleteClick: (Producto) -> Unit
+    private val onDeleteClick: (Producto) -> Unit,
+    private val esModoSeleccion: Boolean = false // <--- AGREGA ESTA LÍNEA
 ) : ListAdapter<Producto, ProductosAdapter.ProductoViewHolder>(ProductosComparator()) {
 
     class ProductoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {

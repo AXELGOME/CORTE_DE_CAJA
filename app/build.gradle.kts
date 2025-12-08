@@ -78,4 +78,10 @@ dependencies {
 
     // Librería de Base de Datos (Firestore)
     implementation("com.google.firebase:firebase-firestore")
+
+    // Librería para Gráficas (MPAndroidChart)
+    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
+
+    // Almacenamiento de Fotos
+    implementation("com.google.firebase:firebase-storage")
 }
