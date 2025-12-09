@@ -38,4 +38,10 @@
         android:name="com.example.cortedecajaapp.ReportesFragment"
         android:label="Reportes"
         tools:layout="@layout/fragment_reportes" />
+
+    <fragment
+        android:id="@+id/configFragment"
+        android:name="com.example.cortedecajaapp.ConfigFragment"
+        android:label="Ajustes"
+        tools:layout="@layout/fragment_config" />
 </navigation>

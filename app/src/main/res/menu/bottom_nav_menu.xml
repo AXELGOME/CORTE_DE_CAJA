@@ -26,14 +26,4 @@
         android:icon="@drawable/ic_productos"
         android:title="Productos" />
 
-    <item
-        android:id="@+id/reportesFragment"
-        android:icon="@drawable/ic_reportes"
-        android:title="Reportes" />
-
-    <item
-        android:id="@+id/configFragment"
-        android:icon="@android:drawable/ic_menu_manage"
-        android:title="Ajustes" />
-
 </menu>
